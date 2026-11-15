@@ -115,6 +115,8 @@ public class UserController {
             safeUser.setBio(user.getBio());
             safeUser.setProfilePictureUrl(user.getProfilePictureUrl());
             safeUser.setAge(user.getAge());
+            safeUser.setPreferredMinAge(user.getPreferredMinAge());
+            safeUser.setPreferredMaxAge(user.getPreferredMaxAge());
             safeUser.setGender(user.getGender());
             safeUser.setWorkplace(user.getWorkplace());
             safeUser.setInterests(user.getInterests());

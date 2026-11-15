@@ -60,10 +60,25 @@ public class Matcher {
             excludedIds.add(currentUser.getId());
         }
 
-        List<Users> matches = userRepo.findNearestCompatibleUsers(
+        Integer minAge = (currentUser.getPreferredMinAge() != null && currentUser.getPreferredMinAge() > 0) ? currentUser.getPreferredMinAge() : null;
+        Integer maxAge = (currentUser.getPreferredMaxAge() != null && currentUser.getPreferredMaxAge() > 0) ? currentUser.getPreferredMaxAge() : null;
+
+        List<Users> rawMatches = userRepo.findNearestCompatibleUsers(
                 currentUser.getGender(),
                 currentUser.getCompatibilityScore(),
+                currentUser.getAge(),
+                minAge,
+                maxAge,
                 excludedIds);
+
+        // Double check age constraints in memory for mutual compatibility
+        List<Users> matches = rawMatches.stream().filter(candidate -> {
+            if (minAge != null && candidate.getAge() < minAge) return false;
+            if (maxAge != null && candidate.getAge() > maxAge) return false;
+            if (candidate.getPreferredMinAge() != null && candidate.getPreferredMinAge() > 0 && currentUser.getAge() < candidate.getPreferredMinAge()) return false;
+            if (candidate.getPreferredMaxAge() != null && candidate.getPreferredMaxAge() > 0 && currentUser.getAge() > candidate.getPreferredMaxAge()) return false;
+            return true;
+        }).collect(Collectors.toList());
 
         if (matches.isEmpty()) {
             System.out.println("No compatible matches found for User ID: " + currentUser.getId());

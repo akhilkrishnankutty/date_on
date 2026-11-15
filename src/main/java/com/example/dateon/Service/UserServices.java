@@ -46,6 +46,12 @@ public class UserServices {
         u1.setPassword(encoder.encode(u1.getPassword()));
         u1.setLock(true);
         u1.setStatus("REGISTERED"); // Set initial status
+        if (u1.getPreferredMinAge() != null && u1.getPreferredMinAge() <= 0) {
+            u1.setPreferredMinAge(null);
+        }
+        if (u1.getPreferredMaxAge() != null && u1.getPreferredMaxAge() <= 0) {
+            u1.setPreferredMaxAge(null);
+        }
         return repo.save(u1);
     }
 
@@ -175,6 +181,12 @@ public class UserServices {
             existingUser.setLocation(updatedData.getLocation());
         if (updatedData.getInterests() != null)
             existingUser.setInterests(updatedData.getInterests());
+        if (updatedData.getPreferredMinAge() != null) {
+            existingUser.setPreferredMinAge(updatedData.getPreferredMinAge() <= 0 ? null : updatedData.getPreferredMinAge());
+        }
+        if (updatedData.getPreferredMaxAge() != null) {
+            existingUser.setPreferredMaxAge(updatedData.getPreferredMaxAge() <= 0 ? null : updatedData.getPreferredMaxAge());
+        }
 
         // Don't update email, password, or status here for security/logic reasons
 

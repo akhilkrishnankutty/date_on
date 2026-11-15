@@ -112,11 +112,16 @@ public class MatchmakingService {
         Pageable top25 = PageRequest.of(0, 25);
         String userLocation = user.getLocation() != null ? user.getLocation().trim() : "";
 
-        // Tier 1: Optimal (Same city, closest age, active, quiz completed)
+        Integer minAge = (user.getPreferredMinAge() != null && user.getPreferredMinAge() > 0) ? user.getPreferredMinAge() : null;
+        Integer maxAge = (user.getPreferredMaxAge() != null && user.getPreferredMaxAge() > 0) ? user.getPreferredMaxAge() : null;
+
+        // Tier 1: Optimal (Same city, closest age, preferred age matched, active, quiz completed)
         List<Users> rawCandidates = userRepo.findOptimalCandidates(
                 user.getGender(),
                 userLocation,
                 user.getAge(),
+                minAge,
+                maxAge,
                 excludedIds,
                 top25
         );
@@ -126,12 +131,14 @@ public class MatchmakingService {
                 .filter(c -> c.getQuestions() != null && !c.getQuestions().isEmpty())
                 .collect(Collectors.toList());
 
-        // Tier 2: Fallback (Broad / Any city, closest age, active, quiz completed)
+        // Tier 2: Fallback (Broad / Any city, closest age, preferred age matched, active, quiz completed)
         if (candidates.isEmpty()) {
             System.out.println("Tier 1 returned 0 candidates. Falling back to Tier 2 (Broad)...");
             List<Users> broadCandidates = userRepo.findBroadCandidates(
                     user.getGender(),
                     user.getAge(),
+                    minAge,
+                    maxAge,
                     excludedIds,
                     top25
             );

@@ -22,6 +22,8 @@ public class Users {
     private String gender;
     private String dob;
     private int age;
+    private Integer preferredMinAge;
+    private Integer preferredMaxAge;
     private String workplace;
     private String bio;
     private String location;
