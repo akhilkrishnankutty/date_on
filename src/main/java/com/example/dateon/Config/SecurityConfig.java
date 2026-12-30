@@ -31,7 +31,8 @@ public class SecurityConfig {
         return http.csrf(customizer -> customizer.disable())
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/user/create", "/user/login", "/user/forgot-password", "/user/check-exists",
-                                "/ws/**", "/", "/error", "/keep-alive")
+                                "/ws/**", "/", "/error", "/keep-alive",
+                                "/privacy_policy.html", "/terms.html", "/child_safety.html")
                         .permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults()) // Keep basic for now if needed, or remove
